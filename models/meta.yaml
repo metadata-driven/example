@@ -1,0 +1,86 @@
+# MDD (Metadata-Driven Development) configuration
+# Application models, data structures, storage and presentation.
+# https://github.com/metadata-driven/spec
+mdd: 1.0
+revision: 1.0.0
+
+name: bookshop
+title: The Travel Bookshop
+
+sources:
+  - name: shop
+    conn: 'mem:'
+
+models:
+  # The shop opens with two currencies and three countries.
+  - name: currency
+    set: currencies
+    to_title: '{{code}}'
+    attrs:
+      - name: code
+        type: string(3)
+        index: unique
+    items:
+      - name: eur
+        id: 1
+        data: {code: EUR}
+      - name: gbp
+        id: 2
+        data: {code: GBP}
+
+  - name: country
+    set: countries
+    attrs:
+      - name: name
+        type: string(50)
+      - name: currency
+        type: currency
+    items:
+      - name: france
+        id: 1
+        data: {name: France, currency: eur}
+      - name: ireland
+        id: 2
+        data: {name: Ireland, currency: eur}
+      - name: united_kingdom
+        id: 3
+        data: {name: United Kingdom, currency: gbp}
+
+  - name: user
+    set: users
+    to_title: '@{{login}}'
+    attrs:
+      - name: login
+        type: string(25)
+        index: unique
+      - name: country
+        type: country
+
+      # Read orders through the user without storing a second list.
+      - name: orders
+        type: set<order>
+        query: 'where(user={{id}}) order(id)'
+
+  - name: order
+    set: orders
+    to_title: '#{{id}}  {{book}}'
+    attrs:
+      - name: user
+        type: user
+        index: regular
+      - name: book
+        type: string(100)
+      - name: currency
+        type: currency
+      - name: amount
+        type: number(12,2)
+        unit: '{{currency.code}}'
+        format: '#,##0.00'
+      - name: status
+        type: enum
+        default_value: draft
+        items:
+          - name: draft
+            title: Draft
+          - name: paid
+            title: Paid
