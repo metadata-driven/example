@@ -69,5 +69,17 @@ go run ./full
 metadata. It reads [full/meta.yaml](full/meta.yaml) through the dynamic Go API
 and prints the paid orders that need postage.
 
+## Use PostgreSQL
+
+To store shop records in PostgreSQL, add this import in [main.go](main.go).
+
+```go
+import _ "github.com/metadata-driven/mdd/driver/postgres"
+```
+
+Set the `shop` connection in [models/meta.yaml](models/meta.yaml) to
+`postgres://bookshop@localhost:5432/bookshop` and adjust it for your database.
+Run `go mod tidy` and then `go run .` to create the tables and indexes.
+
 [Metadata specification](https://github.com/metadata-driven/spec/blob/main/specification.md)
 · [Go runtime guide](https://github.com/metadata-driven/mdd/blob/main/docs/runtime.md)
