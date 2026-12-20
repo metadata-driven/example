@@ -13,7 +13,7 @@ func (ctx *Context) CurrencyEUR() *Currency         { return ctx.Currencies().Ge
 func (ctx *Context) CurrencyGBP() *Currency         { return ctx.Currencies().Get(2) }   // mdd:generated
 
 func (c *Currency) Context() *Context { return mdd.Ctx[Context](c) }         // mdd:generated
-func (c *Currency) ID() uint64        { return mdd.ID(c) }                   // mdd:generated
+func (c *Currency) ID() int64         { return mdd.ID(c) }                   // mdd:generated
 func (c *Currency) Code() string      { return mdd.Attr[string](c, "code") } // mdd:generated
 
 func (c *Currency) SetCode(v string) *Currency { return mdd.SetAttr(c, "code", v) } // mdd:generated

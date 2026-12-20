@@ -14,7 +14,7 @@ func (ctx *Context) CountryIreland() *Country       { return ctx.Countries().Get
 func (ctx *Context) CountryUnitedKingdom() *Country { return ctx.Countries().Get(3) }   // mdd:generated
 
 func (c *Country) Context() *Context   { return mdd.Ctx[Context](c) }                // mdd:generated
-func (c *Country) ID() uint64          { return mdd.ID(c) }                          // mdd:generated
+func (c *Country) ID() int64           { return mdd.ID(c) }                          // mdd:generated
 func (c *Country) Name() string        { return mdd.Attr[string](c, "name") }        // mdd:generated
 func (c *Country) Currency() *Currency { return mdd.Attr[*Currency](c, "currency") } // mdd:generated
 

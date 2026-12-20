@@ -11,7 +11,7 @@ var _ = mdd.RegisterModel[Order](Meta, "order") // mdd:generated
 func (ctx *Context) Orders() *mdd.Set[Order] { return mdd.NewSet[Order](ctx) } // mdd:generated
 
 func (o *Order) Context() *Context    { return mdd.Ctx[Context](o) }                 // mdd:generated
-func (o *Order) ID() uint64           { return mdd.ID(o) }                           // mdd:generated
+func (o *Order) ID() int64            { return mdd.ID(o) }                           // mdd:generated
 func (o *Order) User() *User          { return mdd.Attr[*User](o, "user") }          // mdd:generated
 func (o *Order) Book() string         { return mdd.Attr[string](o, "book") }         // mdd:generated
 func (o *Order) Currency() *Currency  { return mdd.Attr[*Currency](o, "currency") }  // mdd:generated
