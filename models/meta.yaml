@@ -2,7 +2,7 @@
 # Application models, data structures, storage and presentation.
 # https://github.com/metadata-driven/spec
 mdd: 1.0
-revision: 1.2.1
+revision: 1.2.2
 
 icon: 📚
 name: bookshop
@@ -72,7 +72,7 @@ models:
 
           - name: language
             type: language
-            default_value: english
+            default_value: EN
 
           - name: membership
             type: user.membership
@@ -193,7 +193,7 @@ models:
     domains: [sales, shipping]
 
     to_title: '#{{id}}  {{book}}'
-    to_description: '{{status.title}} · {{language.title}}'
+    to_description: '{{status.title}} · {{language.icon}} {{language.title}}'
     to_icon: '{{status.icon}}'
 
     attrs:
@@ -219,7 +219,7 @@ models:
 
       - name: language
         type: language
-        default_value: english
+        default_value: EN
 
       - name: copies
         type: int
@@ -329,11 +329,17 @@ models:
 enums:
   - name: language
     items:
-      - name: english
+      - name: EN
         title: English
+        icon: 🇬🇧
 
-      - name: french
+      - name: FR
         title: French
+        icon: 🇫🇷
+
+      - name: RU
+        title: Russian
+        icon: 🇷🇺
 
 domains:
   - name: accounts

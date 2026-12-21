@@ -45,7 +45,9 @@ and reporting live in [models/](models/).
    to `country` and then `country.currency` to `currency`. The reader’s
    `orders` query leads to `order`, which references `payment_method`.
 2. [User.NewOrder](models/user.go) starts with the reader’s preferred language
-   and local currency. The London guide overrides both and stays in draft.
+   and local currency. Both profiles and orders use the same language codes
+   (🇬🇧 `EN`, 🇫🇷 `FR`, 🇷🇺 `RU`). Alice prefers French, but her draft order
+   for the London guide uses `Enums.Language.EN` and British pounds.
 3. [Order.OnCommit](models/order.go) checks that a paid order has a payment
    method, a currency and a positive amount. When the status changes to
    `paid`, it records the reader’s membership, writes an invoice with the

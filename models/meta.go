@@ -79,8 +79,9 @@ var Models struct {
 var Enums struct {
 	Language struct {
 		meta.Enum
-		English meta.EnumItem
-		French  meta.EnumItem
+		EN meta.EnumItem
+		FR meta.EnumItem
+		RU meta.EnumItem
 	}
 	User struct {
 		Membership struct {

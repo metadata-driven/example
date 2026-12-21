@@ -48,7 +48,7 @@ func (ctx *Context) CreateSampleOrders() {
 	if alice.IsNew() {
 		alice.SetDisplayName("Alice Martin").
 			SetCountry(ctx.CountryFrance()).
-			SetLanguage(Enums.Language.French).
+			SetLanguage(Enums.Language.FR).
 			SetMembership(Enums.User.Membership.Club).
 			SetFavoriteDestinations([]*Country{ctx.CountryUSA(), ctx.CountryUK()}).
 			SetInterests([]string{"rail", "walking"})
@@ -62,7 +62,7 @@ func (ctx *Context) CreateSampleOrders() {
 
 		// Leave the second order in its default draft state.
 		alice.NewOrder("London by Rail", 12.00).
-			SetLanguage(Enums.Language.English).
+			SetLanguage(Enums.Language.EN).
 			SetCurrency(ctx.CurrencyGBP())
 	}
 
