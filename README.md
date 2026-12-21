@@ -41,8 +41,9 @@ Ready to ship
 committed data in a second transaction. All model definitions, business rules
 and reporting live in [models/](models/).
 
-1. [meta.yaml](models/meta.yaml) defines countries, currencies and payment
-   methods as named records. Each has a stable ID.
+1. Start with `user` in [meta.yaml](models/meta.yaml). Follow `user.country`
+   to `country` and then `country.currency` to `currency`. The reader’s
+   `orders` query leads to `order`, which references `payment_method`.
 2. [User.NewOrder](models/user.go) starts with the reader’s preferred language
    and local currency. The London guide overrides both and stays in draft.
 3. [Order.OnCommit](models/order.go) checks that a paid order has a payment

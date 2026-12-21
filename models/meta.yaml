@@ -2,7 +2,7 @@
 # Application models, data structures, storage and presentation.
 # https://github.com/metadata-driven/spec
 mdd: 1.0
-revision: 1.2.0
+revision: 1.2.1
 
 icon: 📚
 name: bookshop
@@ -12,139 +12,7 @@ description: A bookshop selling travel guides across Europe
 vars:
   report_title: Ready to ship
 
-domains:
-  - name: accounts
-    title: Reader accounts
-    icon: 👥
-
-  - name: sales
-    title: Book sales
-    icon: 📚
-
-  - name: shipping
-    title: Shipping
-    icon: 📦
-
-# The first source is the default. Paths are relative to the working directory.
-sources:
-  - name: shop
-    title: Shop records
-    conn: 'json:./bookshop.json'
-    # conn: 'postgres://bookshop@localhost:5432/bookshop'
-
-  - name: activity
-    title: Live activity
-    conn: 'mem:'
-    # conn: 'redis:localhost:6379/0'
-
-  - name: documents
-    title: Order documents
-    conn: 'file:./bookshop-files'
-
-# The same language enum describes a reader's preference and a book's edition.
-enums:
-  - name: language
-    items:
-      - name: english
-        title: English
-
-      - name: french
-        title: French
-
 models:
-  # Predefined records keep their IDs and their data fields are read-only.
-  - name: currency
-    set: currencies
-    domains: sales
-    to_icon: '{{symbol}}'
-
-    attrs:
-      - name: code
-        type: string(3)
-        index: unique
-
-      - name: title
-        type: string(50)
-
-      - name: symbol
-        type: string(4)
-
-      # Reverse the country.currency reference without storing a list.
-      - name: countries
-        type: set<country>
-        query: 'from(countries) where(currency={{id}}) order(title)'
-
-    items:
-      - name: USD
-        id: 1
-        data: {code: USD, title: United States Dollar, symbol: '$'}
-
-      - name: EUR
-        id: 2
-        data: {code: EUR, title: Euro, symbol: '€'}
-
-      - name: GBP
-        id: 3
-        data: {code: GBP, title: Pound sterling, symbol: '£'}
-
-  - name: country
-    set: countries
-    domains: [accounts, sales, shipping]
-
-    attrs:
-      - name: code
-        type: string(2)
-        index: unique
-
-      - name: title
-        type: string(50)
-
-      - name: icon
-        type: string(8)
-
-      - name: currency
-        type: currency
-        lookup: 'from(currencies) order(code)'
-
-    items:
-      - name: USA
-        id: 1
-        data: {code: US, icon: 🇺🇸, currency: USD, title: United States}
-
-      - name: UK
-        id: 2
-        data: {code: UK, icon: 🇬🇧, currency: GBP, title: United Kingdom}
-
-      - name: France
-        id: 3
-        data: {code: FR, icon: 🇫🇷, currency: EUR, title: France}
-
-  # Orders reference a shared payment method.
-  - name: payment_method
-    title: Payment method
-    set: payment_methods
-    set_title: Payment methods
-    domains: sales
-
-    attrs:
-      - name: title
-        type: string(40)
-        index: unique
-
-    items:
-      - name: card
-        id: 1
-        data: {title: Card}
-
-      - name: cash
-        id: 2
-        data: {title: Cash}
-
-      - name: bank_transfer
-        id: 3
-        data: {title: Bank transfer}
-
-  # Readers
   - name: user
     title: User
     description: A customer with a bookshop account
@@ -250,7 +118,75 @@ models:
         source: activity
         attrs: [online, last_seen]
 
-  # Orders
+  # A reader's profile links to a country.
+  - name: country
+    set: countries
+    domains: [accounts, sales, shipping]
+
+    attrs:
+      - name: code
+        type: string(2)
+        index: unique
+
+      - name: title
+        type: string(50)
+
+      - name: icon
+        type: string(8)
+
+      - name: currency
+        type: currency
+        lookup: 'from(currencies) order(code)'
+
+    items:
+      - name: USA
+        id: 1
+        data: {code: US, icon: 🇺🇸, currency: USD, title: United States}
+
+      - name: UK
+        id: 2
+        data: {code: UK, icon: 🇬🇧, currency: GBP, title: United Kingdom}
+
+      - name: France
+        id: 3
+        data: {code: FR, icon: 🇫🇷, currency: EUR, title: France}
+
+  # Each country supplies the default currency for new orders.
+  - name: currency
+    set: currencies
+    domains: sales
+    to_icon: '{{symbol}}'
+
+    attrs:
+      - name: code
+        type: string(3)
+        index: unique
+
+      - name: title
+        type: string(50)
+
+      - name: symbol
+        type: string(4)
+
+      # Reverse the country.currency reference without storing a list.
+      - name: countries
+        type: set<country>
+        query: 'from(countries) where(currency={{id}}) order(title)'
+
+    items:
+      - name: USD
+        id: 1
+        data: {code: USD, title: United States Dollar, symbol: '$'}
+
+      - name: EUR
+        id: 2
+        data: {code: EUR, title: Euro, symbol: '€'}
+
+      - name: GBP
+        id: 3
+        data: {code: GBP, title: Pound sterling, symbol: '£'}
+
+  # The reader's order history and shipping list both query this model.
   - name: order
     set: orders
     source: shop
@@ -363,3 +299,67 @@ models:
       - name: book_search
         type: fulltext
         attrs: [book, instructions]
+
+  # Orders reference a shared payment method.
+  - name: payment_method
+    title: Payment method
+    set: payment_methods
+    set_title: Payment methods
+    domains: sales
+
+    attrs:
+      - name: title
+        type: string(40)
+        index: unique
+
+    items:
+      - name: card
+        id: 1
+        data: {title: Card}
+
+      - name: cash
+        id: 2
+        data: {title: Cash}
+
+      - name: bank_transfer
+        id: 3
+        data: {title: Bank transfer}
+
+# The same language enum describes a reader's preference and a book's edition.
+enums:
+  - name: language
+    items:
+      - name: english
+        title: English
+
+      - name: french
+        title: French
+
+domains:
+  - name: accounts
+    title: Reader accounts
+    icon: 👥
+
+  - name: sales
+    title: Book sales
+    icon: 📚
+
+  - name: shipping
+    title: Shipping
+    icon: 📦
+
+# The first source is the default. Paths are relative to the working directory.
+sources:
+  - name: shop
+    title: Shop records
+    conn: 'json:./bookshop.json'
+    # conn: 'postgres://bookshop@localhost:5432/bookshop'
+
+  - name: activity
+    title: Live activity
+    conn: 'mem:'
+    # conn: 'redis:localhost:6379/0'
+
+  - name: documents
+    title: Order documents
+    conn: 'file:./bookshop-files'

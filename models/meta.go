@@ -16,27 +16,6 @@ var mddMetaYAML []byte // mdd:generated
 var Meta = meta.MustParseYAML(mddMetaYAML).Bind(&Models, &Enums, &Domains, &Sources) // mdd:generated
 
 var Models struct {
-	Currency struct {
-		meta.Model
-		Code      meta.Attribute
-		Title     meta.Attribute
-		Symbol    meta.Attribute
-		Countries meta.Attribute
-		ID        meta.Attribute
-	}
-	Country struct {
-		meta.Model
-		Code     meta.Attribute
-		Title    meta.Attribute
-		Icon     meta.Attribute
-		Currency meta.Attribute
-		ID       meta.Attribute
-	}
-	PaymentMethod struct {
-		meta.Model
-		Title meta.Attribute
-		ID    meta.Attribute
-	}
 	User struct {
 		meta.Model
 		Created              meta.Attribute
@@ -53,6 +32,22 @@ var Models struct {
 		Orders               meta.Attribute
 		ReadyToShip          meta.Attribute
 		ID                   meta.Attribute
+	}
+	Country struct {
+		meta.Model
+		Code     meta.Attribute
+		Title    meta.Attribute
+		Icon     meta.Attribute
+		Currency meta.Attribute
+		ID       meta.Attribute
+	}
+	Currency struct {
+		meta.Model
+		Code      meta.Attribute
+		Title     meta.Attribute
+		Symbol    meta.Attribute
+		Countries meta.Attribute
+		ID        meta.Attribute
 	}
 	Order struct {
 		meta.Model
@@ -73,6 +68,11 @@ var Models struct {
 		Instructions         meta.Attribute
 		Parcel               meta.Attribute
 		ID                   meta.Attribute
+	}
+	PaymentMethod struct {
+		meta.Model
+		Title meta.Attribute
+		ID    meta.Attribute
 	}
 } // mdd:generated
 
