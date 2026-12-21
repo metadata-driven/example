@@ -2,85 +2,364 @@
 # Application models, data structures, storage and presentation.
 # https://github.com/metadata-driven/spec
 mdd: 1.0
-revision: 1.0.0
+revision: 1.2.0
 
+icon: 📚
 name: bookshop
 title: The Travel Bookshop
+description: A bookshop selling travel guides across Europe
 
+vars:
+  report_title: Ready to ship
+
+domains:
+  - name: accounts
+    title: Reader accounts
+    icon: 👥
+
+  - name: sales
+    title: Book sales
+    icon: 📚
+
+  - name: shipping
+    title: Shipping
+    icon: 📦
+
+# The first source is the default. Paths are relative to the working directory.
 sources:
   - name: shop
+    title: Shop records
+    conn: 'json:./bookshop.json'
+    # conn: 'postgres://bookshop@localhost:5432/bookshop'
+
+  - name: activity
+    title: Live activity
     conn: 'mem:'
+    # conn: 'redis:localhost:6379/0'
+
+  - name: documents
+    title: Order documents
+    conn: 'file:./bookshop-files'
+
+# The same language enum describes a reader's preference and a book's edition.
+enums:
+  - name: language
+    items:
+      - name: english
+        title: English
+
+      - name: french
+        title: French
 
 models:
-  # The shop opens with two currencies and three countries.
+  # Predefined records keep their IDs and their data fields are read-only.
   - name: currency
     set: currencies
-    to_title: '{{code}}'
+    domains: sales
+    to_icon: '{{symbol}}'
+
     attrs:
       - name: code
         type: string(3)
         index: unique
+
+      - name: title
+        type: string(50)
+
+      - name: symbol
+        type: string(4)
+
+      # Reverse the country.currency reference without storing a list.
+      - name: countries
+        type: set<country>
+        query: 'from(countries) where(currency={{id}}) order(title)'
+
     items:
-      - name: eur
+      - name: USD
         id: 1
-        data: {code: EUR}
-      - name: gbp
+        data: {code: USD, title: United States Dollar, symbol: '$'}
+
+      - name: EUR
         id: 2
-        data: {code: GBP}
+        data: {code: EUR, title: Euro, symbol: '€'}
+
+      - name: GBP
+        id: 3
+        data: {code: GBP, title: Pound sterling, symbol: '£'}
 
   - name: country
     set: countries
+    domains: [accounts, sales, shipping]
+
     attrs:
-      - name: name
+      - name: code
+        type: string(2)
+        index: unique
+
+      - name: title
         type: string(50)
+
+      - name: icon
+        type: string(8)
+
       - name: currency
         type: currency
+        lookup: 'from(currencies) order(code)'
+
     items:
-      - name: france
+      - name: USA
         id: 1
-        data: {name: France, currency: eur}
-      - name: ireland
+        data: {code: US, icon: 🇺🇸, currency: USD, title: United States}
+
+      - name: UK
         id: 2
-        data: {name: Ireland, currency: eur}
-      - name: united_kingdom
+        data: {code: UK, icon: 🇬🇧, currency: GBP, title: United Kingdom}
+
+      - name: France
         id: 3
-        data: {name: United Kingdom, currency: gbp}
+        data: {code: FR, icon: 🇫🇷, currency: EUR, title: France}
 
-  - name: user
-    set: users
-    to_title: '@{{login}}'
+  # Orders reference a shared payment method.
+  - name: payment_method
+    title: Payment method
+    set: payment_methods
+    set_title: Payment methods
+    domains: sales
+
     attrs:
-      - name: login
-        type: string(25)
+      - name: title
+        type: string(40)
         index: unique
-      - name: country
-        type: country
 
-      # Read orders through the user without storing a second list.
+    items:
+      - name: card
+        id: 1
+        data: {title: Card}
+
+      - name: cash
+        id: 2
+        data: {title: Cash}
+
+      - name: bank_transfer
+        id: 3
+        data: {title: Bank transfer}
+
+  # Readers
+  - name: user
+    title: User
+    description: A customer with a bookshop account
+    icon: 👤
+
+    set: users
+    set_title: Users
+    set_description: Bookshop customer accounts
+    set_icon: 👥
+
+    domains: [accounts, sales]
+
+    # Example of renaming a model and its set.
+    previous_name: reader
+    previous_set: readers
+
+    to_title: '@{{login}}'
+    to_icon: '{{country.icon}}'
+    to_description: '{{display_name}} · {{country.title}}'
+
+    enums:
+      - name: membership
+        title: Membership level
+        items:
+          - name: standard
+            title: Standard
+
+          - name: club
+            title: Book club
+            icon: ⭐
+
+    attrs:
+      - name: created
+        type: datetime
+        format: 'dd.MM.yyyy'
+
+      - name: active
+        type: bool
+        default_value: true
+
+      - group: profile
+        title: Profile
+        icon: 👤
+        attrs:
+          - name: login
+            type: string(25)
+            index: unique
+
+          - name: display_name
+            type: string(50)
+            required: true
+
+          - name: country
+            type: country
+            default_value: UK
+            lookup: 'from(countries) order(title)'
+
+          - name: language
+            type: language
+            default_value: english
+
+          - name: membership
+            type: user.membership
+            default_value: standard
+
+          - name: favorite_destinations
+            type: country[]
+            default_value: [France, UK]
+
+          - name: interests
+            type: string[]
+            default_value: [travel]
+
+      # Both fields live in memory while the account persists in JSON.
+      - group: activity
+        title: Current session
+        source: activity
+        attrs:
+          - name: online
+            type: bool
+            domains: accounts
+
+          - name: last_seen
+            type: datetime
+            domains: accounts
+
       - name: orders
         type: set<order>
         query: 'where(user={{id}}) order(id)'
 
+      # A paid order for collection at the shop stays off the shipping list.
+      - name: ready_to_ship
+        type: set<order>
+        domains: shipping
+        query: >-
+          from(orders) where(user={{id}}) where(status=paid)
+          where(services &= postage) order(id)
+
+    indexes:
+      - attrs: [membership, active]
+
+      - name: last_visit
+        source: activity
+        attrs: [online, last_seen]
+
+  # Orders
   - name: order
     set: orders
+    source: shop
+    domains: [sales, shipping]
+
     to_title: '#{{id}}  {{book}}'
+    to_description: '{{status.title}} · {{language.title}}'
+    to_icon: '{{status.icon}}'
+
     attrs:
+      - name: created
+        type: datetime
+        index: regular
+
+      - name: updated
+        type: datetime
+
       - name: user
         type: user
-        index: regular
+        required: true
+        lookup: 'from(users) where(active=true) order(login)'
+
+      - name: membership_at_purchase
+        type: user.membership
+        description: The level used to price this order
+
       - name: book
         type: string(100)
-      - name: currency
-        type: currency
-      - name: amount
-        type: number(12,2)
-        unit: '{{currency.code}}'
-        format: '#,##0.00'
+        required: true
+
+      - name: language
+        type: language
+        default_value: english
+
+      - name: copies
+        type: int
+        default_value: 1
+
       - name: status
         type: enum
         default_value: draft
         items:
           - name: draft
             title: Draft
+            icon: 📝
+
           - name: paid
             title: Paid
+            icon: ✅
+
+          - name: shipped
+            title: Shipped
+            icon: 📦
+
+      - group: payment
+        title: Payment
+        attrs:
+          - name: currency
+            type: currency
+            default_value: EUR
+            lookup: 'from(currencies) order(code)'
+
+          - name: amount
+            title: 'Total in {{currency.code}}'
+            type: number(12,2)
+            format: '#,##0.00'
+            unit: '{{currency.code}}'
+
+          - name: payment_method
+            title: Payment method
+            type: payment_method
+            lookup: 'from(payment_methods) order(title)'
+
+          - name: invoice
+            type: file
+            source: documents
+
+          - name: invoice_sha256
+            type: binary(32)
+
+      - group: delivery
+        title: Delivery
+        attrs:
+          - name: services
+            type: enum[]
+            default_value: [postage]
+            items:
+              - name: postage
+                title: Postage
+
+              - name: gift_wrap
+                title: Gift wrap
+
+              - name: signed_copy
+                title: Signed copy
+
+          - name: instructions
+            type: string
+            multiline: true
+            domains: shipping
+
+          - name: parcel
+            type: json
+            description: Dimensions and tracking information supplied by the carrier
+
+    indexes:
+      - attrs: [user, status]
+
+      # Full-text search requires a capable driver. JSON only stores the data.
+      - name: book_search
+        type: fulltext
+        attrs: [book, instructions]
