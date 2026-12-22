@@ -6,7 +6,7 @@ models to create orders and print a shipping list.
 
 ## Run it
 
-From the project root, run the example with **Go 1.24 or newer**.
+From the project root, run the example with **Go 1.25 or newer**.
 
 ```sh
 go run .
