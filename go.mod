@@ -2,7 +2,7 @@ module github.com/metadata-driven/example
 
 go 1.25.0
 
-require github.com/metadata-driven/mdd v0.0.0-20261227112324-826e130d2aad
+require github.com/metadata-driven/mdd v0.0.0-20261227115917-fc61de961d3a
 
 require (
 	github.com/goldic/fsys v0.3.1-0.20261204124250-ad0fbe5f09f9 // indirect

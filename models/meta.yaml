@@ -53,8 +53,7 @@ models:
         type: bool
         default_value: true
 
-      - group: profile
-        title: Profile
+      - group: Profile
         icon: 👤
         attrs:
           - name: login
@@ -87,8 +86,7 @@ models:
             default_value: [travel]
 
       # Both fields live in memory while the account persists in JSON.
-      - group: activity
-        title: Current session
+      - group: Current session
         source: activity
         attrs:
           - name: online
@@ -241,8 +239,7 @@ models:
             title: Shipped
             icon: 📦
 
-      - group: payment
-        title: Payment
+      - group: Payment
         attrs:
           - name: currency
             type: currency
@@ -267,8 +264,7 @@ models:
           - name: invoice_sha256
             type: binary(32)
 
-      - group: delivery
-        title: Delivery
+      - group: Delivery
         attrs:
           - name: services
             type: enum[]
